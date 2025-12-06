@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smoke Monitoring</title>
+
+    <!-- Link ke CSS -->
+    <link rel="stylesheet" href="main.css">
+
+    <!-- CDN Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <h1>Fast, Live Smoke Detection at Your Fingertips</h1>
+        <p>Check smoke levels anytime, anywhere. Quick alerts, clear data, safer spaces.</p>
+        <hr>
+    </div>
+
+    <div class="container">
+
+        <!-- LEFT PANEL -->
+        <div class="panel">
+            <h2>Smoke Level %</h2>
+            <div class="value-box" id="smokeValue">--</div>
+
+            <div class="status-section">
+                <img src="https://img.icons8.com/color/48/000000/error--v1.png" class="status-icon" />
+                <h3>Status Level</h3>
+            </div>
+            <div class="status-box" id="statusLevel">--</div>
+        </div>
+
+        <!-- RIGHT PANEL: CHART -->
+        <div class="chart-container">
+            <h3>Real Time Smoke Monitor</h3>
+            <canvas id="smokeChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- JS -->
+    <script>
+       const ws = new WebSocket("ws://localhost:8000/ws");
+       ws.onmessage = function(event) {
+       document.getElementById("asap-value").innerText = event.data;
+};
+    // Generate labels from 00:00 to 23:50 every 10 minutes
+    function generateTimeLabels() {
+        let labels = [];
+        for (let h = 0; h < 24; h++) {
+            for (let m = 0; m < 60; m += 10) {
+                let hh = h.toString().padStart(2, '0');
+                let mm = m.toString().padStart(2, '0');
+                labels.push(`${hh}:${mm}`);
+            }
+        }
+        return labels;
+    }
+
+    const timeLabels = generateTimeLabels();
+
+    const ctx = document.getElementById('smokeChart').getContext('2d');
+
+    const smokeChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: timeLabels,
+            datasets: [{
+                label: '% Level Smoke',
+                data: Array(timeLabels.length).fill(null), // awal kosong
+                fill: true,
+                backgroundColor: 'rgba(255,165,0,0.25)',
+                borderColor: 'orange',
+                tension: 0.3,
+                borderWidth: 2,
+                pointRadius: 0
+            }]
+        },
+        options: {
+            scales: {
+                x: {
+                    ticks: {
+                        maxTicksLimit: 12,     // biar tidak terlalu padat
+                        autoSkip: true
+                    }
+                },
+                y: {
+                    min: 0,
+                    max: 100
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
